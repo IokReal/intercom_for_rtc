@@ -35,19 +35,21 @@ class Settings : AppCompatActivity() {
         }.start()
     }
     private fun initCams(){
-        val spi = findViewById<Spinner>(R.id.country_spinner1)
         camList.clear()
         for (i in 0 until MainActivity.cams.size) {
             Log.d("initCams", MainActivity.cams[i][1])
             camList.add(MainActivity.cams[i][0])
         }
-        val adapter = ArrayAdapter(
-            this,
-            android.R.layout.simple_spinner_item,
-            camList
-        )
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spi.adapter = adapter
+        runOnUiThread {
+            val spi = findViewById<Spinner>(R.id.country_spinner1)
+            val adapter = ArrayAdapter(
+                this,
+                android.R.layout.simple_spinner_item,
+                camList
+            )
+            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            spi.adapter = adapter
+        }
     }
     private fun initDoors(){
         try {
@@ -72,6 +74,8 @@ class Settings : AppCompatActivity() {
                     doorListNames.add(name)
                 }
             }
+        } catch (e: Exception) {
+            Log.e("Settings", "Failed to load doors", e)
         } finally {
             runOnUiThread {
                 val spi = findViewById<Spinner>(R.id.country_spinner2)
@@ -88,12 +92,18 @@ class Settings : AppCompatActivity() {
 
     fun save(view: View) {
         val spi1 = findViewById<Spinner>(R.id.country_spinner1)
-        Log.d("save", doorList[spi1.selectedItemPosition])
-        AppPreferences.idDoor = doorList[spi1.selectedItemPosition]
+        val camPos = spi1.selectedItemPosition
+        if (camPos in MainActivity.cams.indices) {
+            Log.d("save", MainActivity.cams[camPos][1])
+            AppPreferences.idCam = MainActivity.cams[camPos][1]
+        }
 
         val spi2 = findViewById<Spinner>(R.id.country_spinner2)
-        Log.d("save", MainActivity.cams[spi2.selectedItemPosition][1])
-        AppPreferences.idCam = MainActivity.cams[spi2.selectedItemPosition][1]
+        val doorPos = spi2.selectedItemPosition
+        if (doorPos in doorList.indices) {
+            Log.d("save", doorList[doorPos])
+            AppPreferences.idDoor = doorList[doorPos]
+        }
 
         val editTextText = findViewById<EditText>(R.id.editTextText)
         Log.d("save", editTextText.text.toString())

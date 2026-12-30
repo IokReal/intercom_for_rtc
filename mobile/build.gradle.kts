@@ -11,7 +11,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.iokreal.myapplication"
+        applicationId = "ru.rt.key"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
@@ -47,6 +47,7 @@ dependencies {
     implementation("androidx.media3:media3-ui:1.9.0-beta01")
     implementation("androidx.media3:media3-ui-compose:1.9.0-beta01")
     implementation("androidx.media3:media3-exoplayer-rtsp:1.9.0-beta01")
+    implementation("com.google.firebase:firebase-messaging:24.1.0")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)

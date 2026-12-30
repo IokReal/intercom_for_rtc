@@ -14,6 +14,7 @@ class JsBridge(val activity: Login) {
         Log.d("jsBridge", "token.length=${token.length}")
         activity.runOnUiThread{
             AppPreferences.key = token
+            PushTokenManager.registerTokenIfAuthorized(activity)
             activity.exit()
         }
     }

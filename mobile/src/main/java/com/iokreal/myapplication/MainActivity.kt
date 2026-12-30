@@ -1,12 +1,18 @@
 package com.iokreal.myapplication
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.View
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.MediaItem
@@ -72,12 +78,19 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 101)
+        }
+
         //nukewebviewData()
         //startFFmpeg()
     }
 
     override fun onResume() {
         super.onResume()
+        PushTokenManager.registerTokenIfAuthorized(this)
         lifecycleScope.launch(Dispatchers.IO) {
             setStreamsRTC()
         }
@@ -174,8 +187,11 @@ class MainActivity : AppCompatActivity() {
         startActivity(intent)
     }
     fun openDoor(view: View) {
-        lifecycleScope.launch(Dispatchers.IO){
-            setStreamsRTC()
+        lifecycleScope.launch(Dispatchers.IO) {
+            val (_, status) = PushTokenManager.openDoor(AppPreferences.idDoor, AppPreferences.key)
+            runOnUiThread {
+                Toast.makeText(this@MainActivity, status, Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
