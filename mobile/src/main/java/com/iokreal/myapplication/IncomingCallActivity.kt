@@ -58,9 +58,11 @@ class IncomingCallActivity : AppCompatActivity() {
     }
 
     private fun setupCameraPreview(cameraId: String) {
-        val cam = MainActivity.cams.firstOrNull { it[1] == cameraId } ?: return
+        val cam = MainActivity.cams.firstOrNull { it.id == cameraId }
+            ?: MainActivity.cams.firstOrNull()
+            ?: return
         val playerView = findViewById<PlayerView>(R.id.incomingCallPlayerView)
-        val url = "https://live-vdk4.camera.rt.ru/stream/${cam[1]}/live.mp4?mp4-fragment-length=0.5&mp4-use-speed=0&mp4-afiller=1&token=${cam[2]}"
+        val url = "https://live-vdk4.camera.rt.ru/stream/${cam.id}/live.mp4?mp4-fragment-length=0.5&mp4-use-speed=0&mp4-afiller=1&token=${cam.token}"
         playerView.visibility = View.VISIBLE
         player = ExoPlayer.Builder(this).build().apply {
             playerView.player = this

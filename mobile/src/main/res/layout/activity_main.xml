@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout
+    android:keepScreenOn="true"
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -10,15 +11,16 @@
     tools:context=".MainActivity"
     android:baselineAligned="false">
     <LinearLayout
+        android:id="@+id/LinearLayoutVideoView6"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
         <androidx.media3.ui.PlayerView
+            app:use_controller="false"
             android:id="@+id/videoView6"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:use_controller="false" />
+            app:layout_constraintStart_toStartOf="parent"/>
     </LinearLayout>
 
     <LinearLayout
@@ -28,10 +30,10 @@
         android:orientation="vertical"
         android:layout_weight="1">
         <androidx.media3.ui.PlayerView
+            app:use_controller="false"
             android:id="@+id/videoView4"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:use_controller="false"
             app:layout_constraintStart_toStartOf="parent"
             android:layout_weight="5"/>
     </LinearLayout>
