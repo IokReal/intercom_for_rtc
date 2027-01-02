@@ -17,6 +17,7 @@ data class Door(
 
 object AppPreferences {
     private const val PREFS_NAME = "AppPreferences"
+    const val DEFAULT_USER_CAMERA_URL = "rtsp://192.168.50.60"
     private lateinit var sharedPref: SharedPreferences
 
     fun init(context: Context) {
@@ -26,7 +27,7 @@ object AppPreferences {
     }
 
     var urlCam: String
-        get() = sharedPref.getString("urlCam", "") ?: ""
+        get() = sharedPref.getString("urlCam", DEFAULT_USER_CAMERA_URL) ?: DEFAULT_USER_CAMERA_URL
         set(value) = sharedPref.edit { putString("urlCam", value) }
 
     var idCam: String

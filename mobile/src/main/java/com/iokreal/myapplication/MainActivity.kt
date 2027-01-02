@@ -58,6 +58,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var weatherMainText: TextView
     private lateinit var weatherCityText: TextView
 
+    private var uiReady = false
     private var rtcJob: Job? = null
     private var clockJob: Job? = null
     private var weatherJob: Job? = null
@@ -103,10 +104,13 @@ class MainActivity : AppCompatActivity() {
                 updateVideoSizes()
             }
         }
+        uiReady = true
     }
 
     override fun onStart() {
         super.onStart()
+        if (!uiReady) return
+
         PushTokenManager.registerTokenIfAuthorized(this)
         hideSystemBars()
         setupUserStream()
@@ -117,6 +121,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStop() {
         super.onStop()
+        if (!uiReady) return
+
         rtcJob?.cancel()
         clockJob?.cancel()
         weatherJob?.cancel()
@@ -162,9 +168,13 @@ class MainActivity : AppCompatActivity() {
         val gap = videoDivider.layoutParams.height.coerceAtLeast(0)
         val visibleCount = if (userStreamContainer.visibility == View.VISIBLE) 2 else 1
         val totalGap = gap * (visibleCount - 1)
-        val maxCellHeight = ((columnHeight - totalGap).coerceAtLeast(1)) / visibleCount
+        val availableCellHeight = ((columnHeight - totalGap).coerceAtLeast(1)) / visibleCount
         val ratioHeight = (columnWidth * 9f / 16f).toInt().coerceAtLeast(1)
-        val cellHeight = minOf(ratioHeight, maxCellHeight).coerceAtLeast(1)
+        val cellHeight = if (visibleCount == 2) {
+            availableCellHeight
+        } else {
+            minOf(ratioHeight, availableCellHeight)
+        }.coerceAtLeast(1)
 
         setViewHeight(userStreamContainer, cellHeight)
         setViewHeight(rtcStreamContainer, cellHeight)
