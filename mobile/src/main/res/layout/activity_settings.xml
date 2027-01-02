@@ -68,13 +68,14 @@
             android:layout_gravity="center_horizontal"
             android:text="Город для погоды" />
 
-        <EditText
+        <AutoCompleteTextView
             android:id="@+id/weatherCityEditText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ems="10"
-            android:hint="Например, Новосибирск"
+            android:hint="Начните вводить город и выберите из списка"
             android:inputType="textCapWords"
+            android:completionThreshold="2"
             android:maxLines="1" />
 
         <TextView

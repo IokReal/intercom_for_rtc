@@ -11,8 +11,16 @@ import kotlin.math.roundToInt
 data class WeatherLocation(
     val name: String,
     val latitude: Double,
-    val longitude: Double
-)
+    val longitude: Double,
+    val region: String? = null,
+    val country: String? = null
+) {
+    val suggestion: String
+        get() = listOfNotNull(name, region, country)
+            .filter { it.isNotBlank() }
+            .distinct()
+            .joinToString(", ")
+}
 
 data class WeatherInfo(
     val temperatureC: Double,
@@ -33,29 +41,41 @@ data class WeatherInfo(
 object WeatherRepository {
     private const val TAG = "WeatherRepository"
 
-    fun geocode(city: String): WeatherLocation? {
-        val query = URLEncoder.encode(city.trim(), "UTF-8")
-        val url = URL("https://geocoding-api.open-meteo.com/v1/search?name=$query&count=5&language=ru&format=json")
-        val body = httpGet(url) ?: return null
-        val results = JSONObject(body).optJSONArray("results") ?: return null
-        if (results.length() == 0) return null
+    fun searchCities(query: String, limit: Int = 10): List<WeatherLocation> {
+        val normalizedQuery = query.trim()
+        if (normalizedQuery.length < 2) return emptyList()
 
-        var chosen: JSONObject? = null
-        for (i in 0 until results.length()) {
-            val item = results.getJSONObject(i)
-            if (chosen == null) chosen = item
-            if (item.optString("country_code").equals("RU", ignoreCase = true)) {
-                chosen = item
-                break
+        val encodedQuery = URLEncoder.encode(normalizedQuery, "UTF-8")
+        val url = URL(
+            "https://geocoding-api.open-meteo.com/v1/search?" +
+                "name=$encodedQuery&count=$limit&language=ru&format=json"
+        )
+        val body = httpGet(url) ?: return emptyList()
+        val results = JSONObject(body).optJSONArray("results") ?: return emptyList()
+
+        return buildList {
+            for (i in 0 until results.length()) {
+                val item = results.optJSONObject(i) ?: continue
+                val name = item.optString("name").ifBlank { normalizedQuery }
+                add(
+                    WeatherLocation(
+                        name = name,
+                        latitude = item.getDouble("latitude"),
+                        longitude = item.getDouble("longitude"),
+                        region = item.optString("admin1").ifBlank { null },
+                        country = item.optString("country").ifBlank { null }
+                    )
+                )
             }
         }
-        val item = chosen ?: return null
-        val name = item.optString("name").ifBlank { city.trim() }
-        return WeatherLocation(
-            name = name,
-            latitude = item.getDouble("latitude"),
-            longitude = item.getDouble("longitude")
-        )
+    }
+
+    fun geocode(city: String): WeatherLocation? {
+        val results = searchCities(city, limit = 5)
+        if (results.isEmpty()) return null
+        return results.firstOrNull { location ->
+            location.country?.contains("Росси", ignoreCase = true) == true
+        } ?: results.first()
     }
 
     fun fetch(latitude: Double, longitude: Double): WeatherInfo? {
