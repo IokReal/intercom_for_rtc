@@ -44,4 +44,16 @@ object AppPreferences {
     var webInited: Boolean
         get() = sharedPref.getBoolean("webInited", false)
         set(value) = sharedPref.edit { putBoolean("webInited", value) }
+
+    var weatherCity: String
+        get() = sharedPref.getString("weatherCity", "") ?: ""
+        set(value) = sharedPref.edit { putString("weatherCity", value) }
+
+    var weatherLat: String
+        get() = sharedPref.getString("weatherLat", "") ?: ""
+        set(value) = sharedPref.edit { putString("weatherLat", value) }
+
+    var weatherLon: String
+        get() = sharedPref.getString("weatherLon", "") ?: ""
+        set(value) = sharedPref.edit { putString("weatherLon", value) }
 }

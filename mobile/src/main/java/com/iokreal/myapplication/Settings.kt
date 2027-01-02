@@ -21,6 +21,7 @@ class Settings : AppCompatActivity() {
     private lateinit var camSpinner: Spinner
     private lateinit var doorSpinner: Spinner
     private lateinit var urlEditText: EditText
+    private lateinit var weatherCityEditText: EditText
 
     private val doors = mutableListOf<Door>()
 
@@ -32,8 +33,10 @@ class Settings : AppCompatActivity() {
         camSpinner = findViewById(R.id.country_spinner1)
         doorSpinner = findViewById(R.id.country_spinner2)
         urlEditText = findViewById(R.id.editTextText)
+        weatherCityEditText = findViewById(R.id.weatherCityEditText)
 
         urlEditText.setText(AppPreferences.urlCam)
+        weatherCityEditText.setText(AppPreferences.weatherCity)
 
         setupCamsSpinner()
         loadDoors()
@@ -122,6 +125,14 @@ class Settings : AppCompatActivity() {
         }
 
         AppPreferences.urlCam = urlEditText.text.toString().trim()
+
+        val newCity = weatherCityEditText.text.toString().trim()
+        if (newCity != AppPreferences.weatherCity) {
+            AppPreferences.weatherCity = newCity
+            AppPreferences.weatherLat = ""
+            AppPreferences.weatherLon = ""
+        }
+
         finish()
     }
 }

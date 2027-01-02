@@ -8,51 +8,124 @@
     android:orientation="vertical"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#FF0B1118"
+    android:padding="8dp"
     tools:context=".MainActivity"
     android:baselineAligned="false">
-    <LinearLayout
-        android:id="@+id/LinearLayoutVideoView6"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
-        <androidx.media3.ui.PlayerView
-            app:use_controller="false"
-            android:id="@+id/videoView6"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            app:layout_constraintStart_toStartOf="parent"/>
-    </LinearLayout>
 
     <LinearLayout
-        android:id="@+id/LinearLayout"
+        android:id="@+id/weatherWidget"
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:layout_weight="1"
         android:orientation="vertical"
-        android:layout_weight="1">
-        <androidx.media3.ui.PlayerView
-            app:use_controller="false"
-            android:id="@+id/videoView4"
-            android:layout_width="match_parent"
+        android:gravity="center"
+        android:background="@drawable/bg_weather_widget"
+        android:padding="12dp">
+
+        <TextView
+            android:id="@+id/clockText"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:layout_constraintStart_toStartOf="parent"
-            android:layout_weight="5"/>
+            android:includeFontPadding="false"
+            android:fontFamily="sans-serif-light"
+            android:text="--:--"
+            android:textColor="#FFFFFFFF"
+            android:textSize="72sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/dateText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text=""
+            android:textColor="#FFB8C4D0"
+            android:textSize="20sp" />
+
+        <TextView
+            android:id="@+id/weatherMainText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:gravity="center"
+            android:text="Погода не настроена"
+            android:textColor="#FFFFFFFF"
+            android:textSize="26sp" />
+
+        <TextView
+            android:id="@+id/weatherCityText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:gravity="center"
+            android:text="Укажите город в настройках"
+            android:textColor="#FF8FA3B8"
+            android:textSize="18sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/videoRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="8dp"
+        android:background="#FF000000"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/LinearLayoutVideoView6"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical">
+            <androidx.media3.ui.PlayerView
+                android:id="@+id/videoView6"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                app:resize_mode="fit"
+                app:use_controller="false" />
+        </LinearLayout>
+
+        <View
+            android:id="@+id/videoDivider"
+            android:layout_width="4dp"
+            android:layout_height="match_parent"
+            android:background="#FF1B2633" />
+
+        <LinearLayout
+            android:id="@+id/LinearLayout"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical">
+            <androidx.media3.ui.PlayerView
+                android:id="@+id/videoView4"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                app:resize_mode="fit"
+                app:use_controller="false" />
+        </LinearLayout>
     </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
         <ImageButton
             android:id="@+id/button4"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Настройки"
             android:onClick="openSettings"
-            android:src="@drawable/ic_settings"/>
+            android:src="@drawable/ic_settings" />
         <Button
-            android:layout_width="wrap_content"
-            android:layout_weight="10"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:onClick="openDoor"
-            android:text="Открыть дверь">
-        </Button>
+            android:text="Открыть дверь" />
     </LinearLayout>
 </LinearLayout>

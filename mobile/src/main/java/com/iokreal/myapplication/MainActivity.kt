@@ -9,6 +9,7 @@ import android.util.Base64
 import android.util.Log
 import android.view.View
 import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.OptIn
@@ -36,6 +37,9 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
 
@@ -46,9 +50,23 @@ class MainActivity : AppCompatActivity() {
     private lateinit var playerViewRtc: PlayerView
     private lateinit var playerViewUser: PlayerView
     private lateinit var userStreamContainer: LinearLayout
+    private lateinit var videoRow: LinearLayout
+    private lateinit var videoDivider: View
+    private lateinit var clockText: TextView
+    private lateinit var dateText: TextView
+    private lateinit var weatherMainText: TextView
+    private lateinit var weatherCityText: TextView
 
     private var rtcJob: Job? = null
+    private var clockJob: Job? = null
+    private var weatherJob: Job? = null
     private val restartJobs = mutableMapOf<Int, Job>()
+
+    private sealed class WeatherUiState {
+        object NoCity : WeatherUiState()
+        data class Success(val city: String, val info: WeatherInfo) : WeatherUiState()
+        data class Error(val city: String, val message: String) : WeatherUiState()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -71,6 +89,12 @@ class MainActivity : AppCompatActivity() {
         playerViewRtc = findViewById(R.id.videoView4)
         playerViewUser = findViewById(R.id.videoView6)
         userStreamContainer = findViewById(R.id.LinearLayoutVideoView6)
+        videoRow = findViewById(R.id.videoRow)
+        videoDivider = findViewById(R.id.videoDivider)
+        clockText = findViewById(R.id.clockText)
+        dateText = findViewById(R.id.dateText)
+        weatherMainText = findViewById(R.id.weatherMainText)
+        weatherCityText = findViewById(R.id.weatherCityText)
     }
 
     override fun onStart() {
@@ -78,12 +102,16 @@ class MainActivity : AppCompatActivity() {
         PushTokenManager.registerTokenIfAuthorized(this)
         hideSystemBars()
         setupUserStream()
+        startClock()
+        startWeatherUpdates()
         startRtcStreamLoop()
     }
 
     override fun onStop() {
         super.onStop()
         rtcJob?.cancel()
+        clockJob?.cancel()
+        weatherJob?.cancel()
         restartJobs.values.forEach { it.cancel() }
         restartJobs.clear()
 
@@ -106,14 +134,99 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupUserStream() {
         val url = AppPreferences.urlCam.trim()
-        if (url.isNotEmpty()) {
-            userStreamContainer.visibility = View.VISIBLE
-            playerViewUser.visibility = View.VISIBLE
+        val visible = url.isNotEmpty()
+        userStreamContainer.visibility = if (visible) View.VISIBLE else View.GONE
+        playerViewUser.visibility = if (visible) View.VISIBLE else View.GONE
+        videoDivider.visibility = if (visible) View.VISIBLE else View.GONE
+        if (visible) {
             initPlayer(playerViewUser, url)
         } else {
             releasePlayer(playerViewUser)
-            userStreamContainer.visibility = View.GONE
-            playerViewUser.visibility = View.GONE
+        }
+        videoRow.post { updateVideoRowHeight() }
+    }
+
+    private fun updateVideoRowHeight() {
+        val rowWidth = videoRow.width
+        if (rowWidth <= 0) return
+        val gap = videoDivider.layoutParams.width.coerceAtLeast(0)
+        val visibleCount = if (userStreamContainer.visibility == View.VISIBLE) 2 else 1
+        val cellWidth = ((rowWidth - gap * (visibleCount - 1)).coerceAtLeast(1)) / visibleCount
+        val ratioHeight = (cellWidth * 9f / 16f).toInt()
+        val maxHeight = (resources.displayMetrics.heightPixels * 0.55f).toInt()
+        val newHeight = minOf(ratioHeight, maxHeight).coerceAtLeast(1)
+        val params = videoRow.layoutParams
+        if (params.height != newHeight) {
+            params.height = newHeight
+            videoRow.layoutParams = params
+        }
+    }
+
+    private fun startClock() {
+        clockJob?.cancel()
+        clockJob = lifecycleScope.launch {
+            val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
+            val dateFormat = SimpleDateFormat("EEEE, d MMMM", Locale("ru"))
+            while (isActive) {
+                val now = Date()
+                clockText.text = timeFormat.format(now)
+                val date = dateFormat.format(now)
+                dateText.text = date.replaceFirstChar { ch ->
+                    if (ch.isLowerCase()) ch.titlecase(Locale("ru")) else ch.toString()
+                }
+                delay(1000L - (System.currentTimeMillis() % 1000L))
+            }
+        }
+    }
+
+    private fun startWeatherUpdates() {
+        weatherJob?.cancel()
+        weatherJob = lifecycleScope.launch {
+            while (isActive) {
+                val state = withContext(Dispatchers.IO) { loadWeatherState() }
+                renderWeather(state)
+                val refreshMs = if (state is WeatherUiState.Success) 30 * 60 * 1000L else 5 * 60 * 1000L
+                delay(refreshMs)
+            }
+        }
+    }
+
+    private fun loadWeatherState(): WeatherUiState {
+        val city = AppPreferences.weatherCity.trim()
+        if (city.isEmpty()) return WeatherUiState.NoCity
+
+        val savedLat = AppPreferences.weatherLat.toDoubleOrNull()
+        val savedLon = AppPreferences.weatherLon.toDoubleOrNull()
+        val location = if (savedLat != null && savedLon != null) {
+            WeatherLocation(city, savedLat, savedLon)
+        } else {
+            val found = WeatherRepository.geocode(city)
+                ?: return WeatherUiState.Error(city, "Город не найден")
+            AppPreferences.weatherLat = found.latitude.toString()
+            AppPreferences.weatherLon = found.longitude.toString()
+            found
+        }
+
+        val weather = WeatherRepository.fetch(location.latitude, location.longitude)
+            ?: return WeatherUiState.Error(city, "Погода недоступна")
+        return WeatherUiState.Success(city, weather)
+    }
+
+    private fun renderWeather(state: WeatherUiState) {
+        when (state) {
+            WeatherUiState.NoCity -> {
+                weatherMainText.text = "Погода не настроена"
+                weatherCityText.text = "Укажите город в настройках"
+            }
+            is WeatherUiState.Success -> {
+                val info = state.info
+                weatherMainText.text = "${info.icon} ${info.temperatureText()} · ${info.description}"
+                weatherCityText.text = state.city
+            }
+            is WeatherUiState.Error -> {
+                weatherMainText.text = state.message
+                weatherCityText.text = state.city
+            }
         }
     }
 
