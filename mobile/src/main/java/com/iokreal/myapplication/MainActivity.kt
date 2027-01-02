@@ -50,7 +50,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var playerViewRtc: PlayerView
     private lateinit var playerViewUser: PlayerView
     private lateinit var userStreamContainer: LinearLayout
-    private lateinit var videoRow: LinearLayout
+    private lateinit var rtcStreamContainer: LinearLayout
+    private lateinit var videoColumn: LinearLayout
     private lateinit var videoDivider: View
     private lateinit var clockText: TextView
     private lateinit var dateText: TextView
@@ -89,12 +90,19 @@ class MainActivity : AppCompatActivity() {
         playerViewRtc = findViewById(R.id.videoView4)
         playerViewUser = findViewById(R.id.videoView6)
         userStreamContainer = findViewById(R.id.LinearLayoutVideoView6)
-        videoRow = findViewById(R.id.videoRow)
+        rtcStreamContainer = findViewById(R.id.rtcStreamContainer)
+        videoColumn = findViewById(R.id.videoColumn)
         videoDivider = findViewById(R.id.videoDivider)
         clockText = findViewById(R.id.clockText)
         dateText = findViewById(R.id.dateText)
         weatherMainText = findViewById(R.id.weatherMainText)
         weatherCityText = findViewById(R.id.weatherCityText)
+
+        videoColumn.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or, ob ->
+            if (r - l != or - ol || b - t != ob - ot) {
+                updateVideoSizes()
+            }
+        }
     }
 
     override fun onStart() {
@@ -143,22 +151,30 @@ class MainActivity : AppCompatActivity() {
         } else {
             releasePlayer(playerViewUser)
         }
-        videoRow.post { updateVideoRowHeight() }
+        videoColumn.post { updateVideoSizes() }
     }
 
-    private fun updateVideoRowHeight() {
-        val rowWidth = videoRow.width
-        if (rowWidth <= 0) return
-        val gap = videoDivider.layoutParams.width.coerceAtLeast(0)
+    private fun updateVideoSizes() {
+        val columnWidth = videoColumn.width
+        val columnHeight = videoColumn.height
+        if (columnWidth <= 0 || columnHeight <= 0) return
+
+        val gap = videoDivider.layoutParams.height.coerceAtLeast(0)
         val visibleCount = if (userStreamContainer.visibility == View.VISIBLE) 2 else 1
-        val cellWidth = ((rowWidth - gap * (visibleCount - 1)).coerceAtLeast(1)) / visibleCount
-        val ratioHeight = (cellWidth * 9f / 16f).toInt()
-        val maxHeight = (resources.displayMetrics.heightPixels * 0.55f).toInt()
-        val newHeight = minOf(ratioHeight, maxHeight).coerceAtLeast(1)
-        val params = videoRow.layoutParams
-        if (params.height != newHeight) {
-            params.height = newHeight
-            videoRow.layoutParams = params
+        val totalGap = gap * (visibleCount - 1)
+        val maxCellHeight = ((columnHeight - totalGap).coerceAtLeast(1)) / visibleCount
+        val ratioHeight = (columnWidth * 9f / 16f).toInt().coerceAtLeast(1)
+        val cellHeight = minOf(ratioHeight, maxCellHeight).coerceAtLeast(1)
+
+        setViewHeight(userStreamContainer, cellHeight)
+        setViewHeight(rtcStreamContainer, cellHeight)
+    }
+
+    private fun setViewHeight(view: View, height: Int) {
+        val params = view.layoutParams
+        if (params.height != height) {
+            params.height = height
+            view.layoutParams = params
         }
     }
 

@@ -16,68 +16,85 @@
     <LinearLayout
         android:id="@+id/weatherWidget"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:orientation="vertical"
-        android:gravity="center"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
         android:background="@drawable/bg_weather_widget"
-        android:padding="12dp">
+        android:padding="10dp">
 
-        <TextView
-            android:id="@+id/clockText"
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:includeFontPadding="false"
-            android:fontFamily="sans-serif-light"
-            android:text="--:--"
-            android:textColor="#FFFFFFFF"
-            android:textSize="72sp"
-            android:textStyle="bold" />
+            android:orientation="vertical"
+            android:gravity="center_horizontal">
 
-        <TextView
-            android:id="@+id/dateText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:text=""
-            android:textColor="#FFB8C4D0"
-            android:textSize="20sp" />
+            <TextView
+                android:id="@+id/clockText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:fontFamily="sans-serif-light"
+                android:text="--:--"
+                android:textColor="#FFFFFFFF"
+                android:textSize="52sp"
+                android:textStyle="bold" />
 
-        <TextView
-            android:id="@+id/weatherMainText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:gravity="center"
-            android:text="Погода не настроена"
-            android:textColor="#FFFFFFFF"
-            android:textSize="26sp" />
+            <TextView
+                android:id="@+id/dateText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text=""
+                android:textColor="#FFB8C4D0"
+                android:textSize="14sp" />
+        </LinearLayout>
 
-        <TextView
-            android:id="@+id/weatherCityText"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:gravity="center"
-            android:text="Укажите город в настройках"
-            android:textColor="#FF8FA3B8"
-            android:textSize="18sp" />
+            android:layout_weight="1"
+            android:layout_marginStart="12dp"
+            android:orientation="vertical"
+            android:gravity="end">
+
+            <TextView
+                android:id="@+id/weatherMainText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="end"
+                android:maxLines="2"
+                android:text="Погода не настроена"
+                android:textColor="#FFFFFFFF"
+                android:textSize="20sp" />
+
+            <TextView
+                android:id="@+id/weatherCityText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:gravity="end"
+                android:maxLines="1"
+                android:text="Укажите город в настройках"
+                android:textColor="#FF8FA3B8"
+                android:textSize="15sp" />
+        </LinearLayout>
     </LinearLayout>
 
     <LinearLayout
-        android:id="@+id/videoRow"
+        android:id="@+id/videoColumn"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:layout_marginTop="8dp"
         android:layout_marginBottom="8dp"
         android:background="#FF000000"
-        android:orientation="horizontal">
+        android:gravity="center_vertical"
+        android:orientation="vertical">
 
         <LinearLayout
             android:id="@+id/LinearLayoutVideoView6"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
+            android:layout_width="match_parent"
+            android:layout_height="240dp"
             android:orientation="vertical">
             <androidx.media3.ui.PlayerView
                 android:id="@+id/videoView6"
@@ -89,15 +106,14 @@
 
         <View
             android:id="@+id/videoDivider"
-            android:layout_width="4dp"
-            android:layout_height="match_parent"
+            android:layout_width="match_parent"
+            android:layout_height="2dp"
             android:background="#FF1B2633" />
 
         <LinearLayout
-            android:id="@+id/LinearLayout"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
+            android:id="@+id/rtcStreamContainer"
+            android:layout_width="match_parent"
+            android:layout_height="240dp"
             android:orientation="vertical">
             <androidx.media3.ui.PlayerView
                 android:id="@+id/videoView4"
